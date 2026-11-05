@@ -1,8 +1,8 @@
 # PhysicsIntern — Claude Code plugin
 
-Bootstrap a **PhysicsIntern** research workspace in one command, from inside Claude Code.
+Set up a **PhysicsIntern** research workspace from inside Claude Code: a local workspace on your machine, a new shared space on the Hugging Face Hub for a team, or a shared space you join.
 
-PhysicsIntern is a methodology for using an AI coding agent to conduct theoretical physics and mathematics research. You write a question into `problem.md`; the agent then surveys the literature, drafts a plan, dispatches analytical derivations and numerical computations to fresh-context sub-agents, reviews each result, and synthesises an answer — committing after every step.
+PhysicsIntern is a method for using AI coding agents to do theoretical physics and mathematics research. The researcher writes the question and the goal in `project.md`. Agents then work in bounded sessions: they read the literature, derive and compute in fresh-context sub-agents, review each result blindly, and record results as cards whose status and evidence are computed by scripts. Each session comes back with a short LaTeX note and a one-page debrief, which the researcher answers; what they decide to keep goes into a shared LaTeX draft. In a shared space, every session ends in a pull request, and the researcher reads and answers in a browser through the project's private Space.
 
 ## Install
 
@@ -11,38 +11,34 @@ PhysicsIntern is a methodology for using an AI coding agent to conduct theoretic
 /plugin install physics-intern@physics-intern-claude
 ```
 
-Restart Claude Code afterwards so the command registers.
+Restart Claude Code afterwards so that the command registers. The scripts run through [uv](https://docs.astral.sh/uv/); install it once (`curl -LsSf https://astral.sh/uv/install.sh | sh` or `brew install uv`). For shared spaces, log in to the Hub once with `hf auth login`.
 
 ## Use
 
-In a fresh, empty folder for your research problem:
+In an empty folder:
 
 ```
 claude
-> /init-physics-intern        # scaffolds the workspace (asks for one permission approval)
+> /init-physics-intern
 ```
+
+The agent asks what to do (local, create or join), which other harnesses the folder should also work with, where, and for a shared space the organisation and project name or the repository to join. It then runs the bundled initializer once; Claude Code asks for one approval, because the script writes `.claude/`, runs git and uses the network.
 
 Then:
 
-1. **Edit `problem.md`** — fill in the problem setup and the main question.
-2. **Exit and restart Claude Code in the folder** — so the workspace's `CLAUDE.md`, skills, and sub-agents load.
-3. Run **`/survey`** to begin.
+1. In a new workspace, write the question in one line as the title of `project.md` and the goal under *Goal* (and seed papers in `literature/seeds.md`).
+2. **Exit and restart Claude Code in the workspace folder**, so that its skills and sub-agents load.
+3. Run **`/session-run`**. For a benchmark run in a local workspace, `/autoresearch`.
 
-Files are durable state and the session is ephemeral: you can clear the context at any time and the agent resumes from `research_log.md` and `plan.md`.
+## What it sets up
 
-## What `/init-physics-intern` scaffolds
-
-A self-contained workspace in the current folder:
-
-- `CLAUDE.md` — the main-agent methodology (auto-loaded each session).
-- `.claude/skills/` — `/survey`, `/research-plan`, `/derive`, `/compute`, `/review`, `/critique`, `/finalize`, `/autoresearch`.
-- `.claude/agents/` — the sub-agent role definitions.
-- `problem.md`, `research_log.md`, and artefact directories (`derivations/`, `computations/`, `critiques/`, `notes/`, `references/`, `data/`).
-- An initial git commit.
-
-The one permission approval is expected: the script writes `.claude/` and runs `git init`, which Claude Code's sandbox blocks by default.
+- `.physics-intern/` — a committed copy of the method (prompts, renderer, scripts, Space app), so that everyone on a project runs the same version.
+- `project.toml`, `project.md`, `conventions.md`, `draft.tex`, `literature/seeds.md`, and the folders for cards, artefacts and sessions.
+- The harness files rendered from the method copy (`AGENTS.md`, `CLAUDE.md`, `.claude/`, and those of any other harness you chose), which are git-ignored and personal to each checkout.
+- For a shared space: the private workspace, traces, sources and chat-debug datasets and the Space, in your organisation.
+  The Space gets a copy of your login token as its secret `HF_TOKEN`, or the token in `PHYSICS_INTERN_SPACE_TOKEN` if that variable is set when you start the harness. A dedicated token needs only read and write access to the repositories of your organisation, and *Make calls to Inference Providers* for the Space's future assistant.
 
 ## Notes
 
-- The plugin only adds the global `/init-physics-intern` command. The methodology skills and sub-agents are scaffolded **into each workspace**, not added to your other projects.
-- This repository is a generated build artifact. The methodology source of truth lives upstream and is assembled here by `build-plugin.sh` — edit upstream, not here.
+- The plugin only adds the `/init-physics-intern` command. The method's skills and sub-agents live in each workspace, not in your other projects.
+- This repository is a build artefact. The source of truth is upstream, assembled here by `build-plugin.sh`; edit upstream, not here.

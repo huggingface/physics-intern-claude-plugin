@@ -1,20 +1,24 @@
 # Claude Code host configuration.
 #
-# The renderer reads this file to know how to map capabilities to tool names,
-# where to write rendered files, and how to shape host-specific frontmatter.
+# The renderer reads this file to know where to write Claude Code's harness
+# files, how to shape agent frontmatter, and how to map capabilities to tool
+# names. Claude Code reads CLAUDE.md, which the renderer writes as a one-line
+# import of the shared AGENTS.md.
 
 name = "claude"
-workspace_doc = "CLAUDE.md"
+display_name = "Claude Code"
 agents_dir = ".claude/agents"
 agent_ext = ".md"
 skills_dir = ".claude/skills"
 
+# Claude skills accept `argument-hint:` in their frontmatter.
+skill_argument_hint = true
+
 # Heading prepended to each agent body. `{{name_cap}}` is the agent name with
-# first letter capitalised.
+# its first letter capitalised.
 agent_body_prefix = "# {{name_cap}}\n\n"
 
-# Agent frontmatter: which manifest fields to emit, in order, and how.
-# Claude needs: name, description, tools. Capabilities are joined with ", ".
+# Agent frontmatter: which fields to emit, in order.
 agent_frontmatter_order = ["name", "description", "tools"]
 
 [tools_map]
@@ -26,12 +30,11 @@ glob = "Glob"
 grep = "Grep"
 web_search = "WebSearch"
 web_fetch = "WebFetch"
+literature = "mcp__literature__search_inspire, mcp__literature__search_arxiv, mcp__literature__references, mcp__literature__citations, mcp__literature__download, mcp__literature__card, mcp__literature__search_cards"
 
-# No extras for Claude.
 [agent_extra_fields]
 
-# File-backed values: each is loaded from hosts/<host>/<filename> at render
-# time. Missing files yield an empty string — Claude has no preamble.md.
+# File-backed values, loaded from hosts/claude/<filename> at render time.
+# `section` is this harness's section of AGENTS.md.
 [file_backed]
-preamble = "preamble.md"
-dispatch_example = "dispatch_example.md"
+section = "section.md"
